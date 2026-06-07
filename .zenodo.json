@@ -1,0 +1,34 @@
+{
+  "title": "IaC SMT Conflict Detector: 9,504-Scenario Evaluation Corpus and Z3 Implementation",
+  "description": "SMT-based conflict detection for multi-developer Infrastructure as Code merges. Reproducibility artifact for the CNSM 2026 paper 'Detecting and Resolving Conflicts in Multi-Developer Infrastructure as Code Environments'.",
+  "upload_type": "software",
+  "license": "MIT",
+  "keywords": [
+    "Infrastructure as Code",
+    "SMT",
+    "Z3",
+    "conflict detection",
+    "configuration management",
+    "microservices",
+    "Kubernetes",
+    "Terraform",
+    "Helm"
+  ],
+  "creators": [
+    {
+      "name": "Das, Sourav",
+      "affiliation": "Temple University, Philadelphia, USA"
+    },
+    {
+      "name": "Kant, Krishna",
+      "affiliation": "Temple University, Philadelphia, USA"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/isourav13/iac-smt-conflict",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}
