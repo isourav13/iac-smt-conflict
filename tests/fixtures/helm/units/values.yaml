@@ -1,0 +1,28 @@
+# Quantity spellings a real chart mixes freely.
+svc-milli:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512m
+    limits:
+      cpu: 2
+      memory: 1Gi
+
+svc-frac:
+  resources:
+    requests:
+      cpu: 0.5
+      memory: 100000
+    limits:
+      cpu: "1500m"
+      memory: 1000M
+  maxConnections: 512
+
+# Literals ruamel resolves on load: the citation must still show what was typed.
+svc-lit:
+  replicaCount: 0o17
+  maxClients: 0x100
+  maxConnections: 1e3
+  resources:
+    requests:
+      cpu: 0.30

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: empty-chart
+description: Chart directory with no values files at all
+version: 0.1.0

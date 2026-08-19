@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-cart
+data:
+  max-clients: "20"
+  appendonly: "no"

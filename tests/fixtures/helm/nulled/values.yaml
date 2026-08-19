@@ -1,0 +1,6 @@
+# Chart defaults.
+checkoutservice:
+  replicaCount: 2
+  resources:
+    limits:
+      cpu: 400m

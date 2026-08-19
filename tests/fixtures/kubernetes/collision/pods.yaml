@@ -1,0 +1,32 @@
+# Two genuinely unrelated workloads whose names collide under a single-underscore
+# join: Deployment "frontend" container "server" against Deployment
+# "frontend-server" container "main".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          resources:
+            requests:
+              cpu: 100m
+        - name: istio-proxy
+          resources:
+            requests:
+              cpu: 50m
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-server
+spec:
+  template:
+    spec:
+      containers:
+        - name: main
+          resources:
+            requests:
+              cpu: 700m

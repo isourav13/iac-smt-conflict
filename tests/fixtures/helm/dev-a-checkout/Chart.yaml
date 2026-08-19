@@ -1,0 +1,9 @@
+apiVersion: v2
+name: checkout-stack
+description: DevA's checkout of the umbrella chart, in a differently named directory
+version: 0.1.0
+dependencies:
+  - name: cartservice
+    version: 0.1.0
+  - name: redis-cart
+    version: 0.1.0

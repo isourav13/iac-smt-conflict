@@ -1,0 +1,4 @@
+apiVersion: v2
+name: shop
+description: The same workload as a nested Helm chart, one key per service
+version: 0.1.0

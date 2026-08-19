@@ -1,0 +1,4 @@
+apiVersion: v2
+name: cartservice
+description: Vendored subchart, not listed in the parent's dependencies
+version: 0.1.0

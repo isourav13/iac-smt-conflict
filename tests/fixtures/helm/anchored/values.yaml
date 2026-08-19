@@ -1,0 +1,9 @@
+defaults: &defaults
+  replicaCount: 3
+  resources:
+    limits:
+      cpu: 500m
+
+cartservice:
+  <<: *defaults
+  maxClients: 12

@@ -1,1 +1,5 @@
-z3-solver>=4.16.0
+# MERLIN prototype dependencies (Python 3.11+)
+z3-solver==4.16.0      # SMT encoding, unsat cores, WPM via Optimize()
+ruamel.yaml>=0.18      # Kubernetes/Helm parsing; round-trip mode gives source lines
+python-hcl2>=4.3       # Terraform HCL parsing
+pytest>=8.0            # test suite

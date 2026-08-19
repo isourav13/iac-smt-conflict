@@ -1,0 +1,4 @@
+apiVersion: v2
+name: opt-in
+description: Only knobs carrying the inline marker may be retuned
+version: 0.1.0

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: nameless
+spec:
+  replicas: 4
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notemplate
+spec:
+  replicas: 2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: badvalues
+spec:
+  replicas: "{{ .Values.replicaCount }}"
+  template:
+    spec:
+      containers:
+        - name: server
+          resources:
+            requests:
+              cpu: 100m
+              memory: 200mb
+            limits:
+              memory:
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: badvalues
+data:
+  maxclients: unlimited
+---
+kind: Service
+metadata:
+  name: ignored
+spec:
+  ports:
+    - port: 80

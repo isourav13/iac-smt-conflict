@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cartservice
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: server
+          resources:
+            requests:
+              cpu: 200m

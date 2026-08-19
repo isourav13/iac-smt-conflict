@@ -1,0 +1,11 @@
+# DevA spells knobs kebab-case and camel-cases the service key.
+cartService:
+  replica-count: 2
+  resources:
+    limits:
+      cpu: 500m
+      memory: 128Mi
+redis-cart:
+  max-clients: 1000
+  connections-per-pod: 50
+  max-connections: 200

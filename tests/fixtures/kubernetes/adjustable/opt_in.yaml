@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adjsvc
+spec:
+  replicas: 3  # merlin:adjustable
+  template:
+    spec:
+      containers:
+        - name: server
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi  # merlin:adjustable
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: adjsvc
+data:
+  # merlin:adjustable appears here as a standalone comment and must NOT
+  # opt the following key in.
+  max_connections: "500"
+  conn_per_pod: "16"  # merlin:adjustable

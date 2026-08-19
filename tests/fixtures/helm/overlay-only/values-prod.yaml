@@ -1,0 +1,6 @@
+# No values.yaml at all, so nothing here is a chart default.
+adservice:
+  replicaCount: 6
+  resources:
+    limits:
+      memory: 300Mi

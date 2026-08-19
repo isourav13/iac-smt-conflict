@@ -8,7 +8,7 @@ Author: Sourav Das
 Date: March 2026
 """
 
-from smt_conflict_detector import (
+from merlin.smt_conflict_detector import (
     ConfigVar, Conditional, SafetyProperty, SMTConflictDetector,
     Adjustability, ConflictResult
 )

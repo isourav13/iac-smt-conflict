@@ -1,0 +1,94 @@
+{
+  "config": {
+    "kubernetes:context": "kind-shop"
+  },
+  "steps": [
+    {
+      "op": "same",
+      "urn": "urn:pulumi:devB::shop::pulumi:pulumi:Stack::shop-devB",
+      "newState": {
+        "urn": "urn:pulumi:devB::shop::pulumi:pulumi:Stack::shop-devB",
+        "type": "pulumi:pulumi:Stack",
+        "inputs": {}
+      }
+    },
+    {
+      "op": "update",
+      "urn": "urn:pulumi:devB::shop::kubernetes:apps/v1:Deployment::cart-deployment",
+      "newState": {
+        "urn": "urn:pulumi:devB::shop::kubernetes:apps/v1:Deployment::cart-deployment",
+        "type": "kubernetes:apps/v1:Deployment",
+        "inputs": {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "metadata": {
+            "name": "cartservice",
+            "namespace": "default"
+          },
+          "spec": {
+            "replicas": 5,
+            "template": {
+              "spec": {
+                "containers": [
+                  {
+                    "name": "server",
+                    "image": "gcr.io/google-samples/microservices-demo/cartservice:v0.8.0",
+                    "resources": {
+                      "requests": {"cpu": "0.25", "memory": "512m"},
+                      "limits": {"cpu": "1", "memory": "1Gi"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "create",
+      "urn": "urn:pulumi:devB::shop::kubernetes:apps/v1:StatefulSet::redis",
+      "newState": {
+        "urn": "urn:pulumi:devB::shop::kubernetes:apps/v1:StatefulSet::redis",
+        "type": "kubernetes:apps/v1:StatefulSet",
+        "inputs": {
+          "apiVersion": "apps/v1",
+          "kind": "StatefulSet",
+          "metadata": {
+            "name": "redis-cart",
+            "annotations": {"merlin:adjustable": "true"}
+          },
+          "spec": {
+            "replicas": 2,
+            "template": {
+              "spec": {
+                "containers": [
+                  {
+                    "name": "redis",
+                    "image": "redis:alpine",
+                    "resources": {
+                      "limits": {"cpu": "300m", "memory": "1Gi"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "delete",
+      "urn": "urn:pulumi:devB::shop::kubernetes:apps/v1:Deployment::legacy-cart",
+      "oldState": {
+        "urn": "urn:pulumi:devB::shop::kubernetes:apps/v1:Deployment::legacy-cart",
+        "type": "kubernetes:apps/v1:Deployment",
+        "inputs": {
+          "metadata": {"name": "legacy-cart"},
+          "spec": {"replicas": 9}
+        }
+      }
+    }
+  ],
+  "duration": 3900000000
+}

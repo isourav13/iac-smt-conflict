@@ -1,0 +1,25 @@
+# DevB reorganised the same service into one file per resource and reordered
+# the keys. The extracted variable names must be unchanged.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: cartservice
+  name: cartservice
+spec:
+  selector:
+    matchLabels:
+      app: cartservice
+  replicas: 8
+  template:
+    spec:
+      containers:
+        - image: gcr.io/google-samples/microservices-demo/cartservice:v0.9.0
+          name: server
+          resources:
+            limits:
+              memory: 128Mi
+              cpu: "1"
+            requests:
+              memory: 64Mi
+              cpu: 200m

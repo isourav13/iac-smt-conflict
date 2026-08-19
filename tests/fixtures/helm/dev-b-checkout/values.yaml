@@ -1,0 +1,11 @@
+# DevB spells knobs camelCase and lower-cases the service key.
+cartservice:
+  replicaCount: 7
+  resources:
+    limits:
+      cpu: 900m
+      memory: 256Mi
+redis-cart:
+  maxClients: 4000
+  connectionsPerPod: 90
+  maxConnections: 800

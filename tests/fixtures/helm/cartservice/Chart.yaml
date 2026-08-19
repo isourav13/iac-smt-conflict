@@ -1,0 +1,4 @@
+apiVersion: v2
+name: cartservice
+description: Flat single-service chart, the service name comes from the directory
+version: 0.1.0

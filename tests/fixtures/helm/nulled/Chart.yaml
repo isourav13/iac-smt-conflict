@@ -1,0 +1,4 @@
+apiVersion: v2
+name: nulled
+description: Overlay that deletes a chart default with an explicit null
+version: 0.1.0

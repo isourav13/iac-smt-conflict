@@ -1,0 +1,8 @@
+# A chart default is NOT an adjustability signal. Only the inline marker is.
+shippingservice:
+  replicaCount: 3  # merlin:adjustable
+  maxClients: 250
+  resources:
+    limits:
+      cpu: 600m  # merlin:adjustable
+      memory: 128Mi

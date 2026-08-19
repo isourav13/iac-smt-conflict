@@ -1,0 +1,9 @@
+# Flat chart: no per-service nesting, so the chart directory names the service.
+replicaCount: 4
+resources:
+  requests:
+    cpu: 300m
+    memory: 96Mi
+  limits:
+    cpu: 750m
+    memory: 192Mi

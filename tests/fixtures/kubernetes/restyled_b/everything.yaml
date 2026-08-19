@@ -1,0 +1,28 @@
+# House style B: one file per branch, camelCase ConfigMap keys, and the
+# ubiquitous "-config" suffix on the ConfigMap name. The Deployment is
+# byte-equivalent to branch A's; the ONLY substantive change is the redis
+# connection ceiling, so the merge is a conflict if and only if the two
+# branches agree on what to call that knob.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cartservice
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: server
+          resources:
+            requests:
+              cpu: 200m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-cart-config
+data:
+  maxClients: "60"
+  connectionsPerPod: "16"
+  appendonly: "no"

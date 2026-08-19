@@ -1,0 +1,26 @@
+# Branch A: raise replicas 3 -> 5 for peak load. Reviewed and approved.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cartservice
+spec:
+  replicas: 5
+  template:
+    spec:
+      containers:
+        - name: server
+          resources:
+            requests:
+              cpu: 200m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-cart
+data:
+  maxclients: "100"
+  conn_per_pod: "20"

@@ -1,0 +1,13 @@
+# Same workload, Helm spelling: camelCase replicaCount, per-service nesting,
+# and no container concept at all.
+cartservice:
+  replicaCount: 4
+  resources:
+    requests:
+      cpu: 300m
+      memory: 96Mi
+    limits:
+      cpu: 750m
+      memory: 192Mi
+redis-cart:
+  maxClients: 100

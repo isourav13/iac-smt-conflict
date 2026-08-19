@@ -1,0 +1,4 @@
+# Deliberately invalid YAML: unterminated flow sequence, then a stray colon.
+paymentservice:
+  replicaCount: [1, 2
+    cpu: : :

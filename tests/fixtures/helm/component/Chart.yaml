@@ -1,0 +1,4 @@
+apiVersion: v2
+name: redis-cart
+description: Single service chart with master/replica components and one subchart
+version: 0.1.0

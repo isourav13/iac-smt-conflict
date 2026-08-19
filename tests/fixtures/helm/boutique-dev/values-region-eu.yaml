@@ -1,0 +1,3 @@
+# Regional overlay, applied after values-prod.yaml by filename order.
+cartservice:
+  replicaCount: 5

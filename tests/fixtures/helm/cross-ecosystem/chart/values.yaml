@@ -1,0 +1,9 @@
+cartservice:
+  replica-count: 6
+  resources:
+    requests:
+      cpu: 250m
+    limits:
+      memory: 192Mi
+redis-cart:
+  max-clients: 800

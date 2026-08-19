@@ -1,0 +1,4 @@
+apiVersion: v2
+name: overlay-only
+description: Chart shipped without values.yaml, so every knob is an overlay decision
+version: 0.1.0

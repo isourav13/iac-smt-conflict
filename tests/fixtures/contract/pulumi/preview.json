@@ -1,0 +1,50 @@
+{
+  "config": {"kubernetes:context": "kind-shop"},
+  "steps": [
+    {
+      "op": "create",
+      "urn": "urn:pulumi:contract::shop::kubernetes:apps/v1:Deployment::cart-deployment",
+      "newState": {
+        "urn": "urn:pulumi:contract::shop::kubernetes:apps/v1:Deployment::cart-deployment",
+        "type": "kubernetes:apps/v1:Deployment",
+        "inputs": {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "metadata": {"name": "cartservice", "namespace": "default"},
+          "spec": {
+            "replicas": 4,
+            "template": {
+              "spec": {
+                "containers": [
+                  {
+                    "name": "server",
+                    "image": "gcr.io/google-samples/microservices-demo/cartservice:v0.8.0",
+                    "resources": {
+                      "requests": {"cpu": "300m", "memory": "96Mi"},
+                      "limits": {"cpu": "750m", "memory": "192Mi"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "create",
+      "urn": "urn:pulumi:contract::shop::kubernetes:core/v1:ConfigMap::redis-cart-configmap",
+      "newState": {
+        "urn": "urn:pulumi:contract::shop::kubernetes:core/v1:ConfigMap::redis-cart-configmap",
+        "type": "kubernetes:core/v1:ConfigMap",
+        "inputs": {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {"name": "redis-cart"},
+          "data": {"maxclients": "100", "appendonly": "no"}
+        }
+      }
+    }
+  ],
+  "duration": 1200000000
+}

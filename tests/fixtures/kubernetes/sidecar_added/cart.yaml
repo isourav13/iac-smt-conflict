@@ -1,0 +1,18 @@
+# Identical to sidecar_none apart from the injected mesh sidecar.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cartservice
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: server
+          resources:
+            requests:
+              cpu: 800m
+        - name: istio-proxy
+          resources:
+            requests:
+              cpu: 10m

@@ -1,0 +1,11 @@
+# Partial and hostile values, none of which may raise.
+paymentservice:
+  replicaCount: 2
+  resources:
+    limits:
+      cpu: 300m
+      memory: not-a-quantity
+    requests:
+      cpu:
+  maxClients: "{{ .Values.global.maxClients }}"
+emptyservice: {}

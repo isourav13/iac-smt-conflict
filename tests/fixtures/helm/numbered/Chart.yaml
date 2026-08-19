@@ -1,0 +1,4 @@
+apiVersion: v2
+name: numbered
+description: Numerically suffixed overlay stack
+version: 0.1.0

@@ -1,0 +1,34 @@
+# The contract workload, as a developer would check it into a branch.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cartservice
+  namespace: default
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: cartservice
+  template:
+    metadata:
+      labels:
+        app: cartservice
+    spec:
+      containers:
+        - name: server
+          image: gcr.io/google-samples/microservices-demo/cartservice:v0.8.0
+          resources:
+            requests:
+              cpu: 300m
+              memory: 96Mi
+            limits:
+              cpu: 750m
+              memory: 192Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-cart
+data:
+  maxclients: "100"
+  appendonly: "no"

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: blank
+description: values.yaml exists but holds nothing
+version: 0.1.0

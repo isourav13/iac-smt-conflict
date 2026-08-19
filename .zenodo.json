@@ -1,6 +1,6 @@
 {
-  "title": "IaC SMT Conflict Detector: 9,504-Scenario Evaluation Corpus and Z3 Implementation",
-  "description": "SMT-based conflict detection for multi-developer Infrastructure as Code merges. Reproducibility artifact for the CNSM 2026 paper 'Detecting and Resolving Conflicts in Multi-Developer Infrastructure as Code Environments'.",
+  "title": "MERLIN: SMT-Based Conflict Detection and Resolution for Infrastructure as Code",
+  "description": "MERLIN detects and resolves conflicts in multi-developer Infrastructure as Code merges. It reads the IaC sources of several developer branches (Kubernetes manifests, Helm values, Terraform HCL, Pulumi preview graphs) into a single normalized intermediate representation, encodes the merged configuration as Z3 constraints alongside system-wide safety properties, and answers the question a text merge cannot: given branches that are each individually valid, is the merge jointly valid? When it is not, MERLIN returns either a safety-preserving repair or a minimal unsat core naming the offending assignments and the branch each came from. This is the reproducibility artifact for the CNSM 2026 paper 'MERLIN: Detecting and Resolving Conflicts in Infrastructure as Code Systems', containing the Z3 implementation, the IaC front-end, a catalog of twelve curated real-world defects drawn from GitHub issues, and the 9,504-scenario evaluation corpus.",
   "upload_type": "software",
   "license": "MIT",
   "keywords": [
@@ -12,7 +12,10 @@
     "microservices",
     "Kubernetes",
     "Terraform",
-    "Helm"
+    "Helm",
+    "Pulumi",
+    "formal methods",
+    "MaxSAT"
   ],
   "creators": [
     {

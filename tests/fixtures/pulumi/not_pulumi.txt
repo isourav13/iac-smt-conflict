@@ -1,0 +1,7 @@
+Previewing update (devF):
+     Type                              Name        Plan
+ +   pulumi:pulumi:Stack               shop-devF   create
+ +   kubernetes:apps/v1:Deployment     cart        create
+
+Resources:
+    + 2 to create

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: checkout-stack
+description: DevB's checkout of the same chart, same name, different directory
+version: 0.1.0
+dependencies:
+  - name: cartservice
+    version: 0.1.0
+  - name: redis-cart
+    version: 0.1.0

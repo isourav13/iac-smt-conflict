@@ -1,0 +1,17 @@
+global:
+  maxConnections: 900
+
+master:
+  maxClients: 1000
+  resources:
+    limits:
+      memory: 256Mi
+
+replica:
+  maxClients: 400
+  resources:
+    limits:
+      memory: 128Mi
+
+cartservice:
+  replicaCount: 2

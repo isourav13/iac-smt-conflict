@@ -1,0 +1,4 @@
+apiVersion: v2
+name: cartservice
+description: Flat chart whose directory was renamed on checkout
+version: 0.1.0

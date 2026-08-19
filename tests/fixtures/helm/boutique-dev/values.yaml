@@ -1,0 +1,27 @@
+# Chart defaults. Anything only set here is ADJUSTABLE.
+cartservice:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 200m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 128Mi
+
+redis-cart:
+  replicaCount: 1
+  maxclients: 1000
+  connectionsPerPod: 50
+  resources:
+    limits:
+      cpu: "1"
+      memory: 256Mi
+
+frontend:
+  replicaCount: 3
+  image:
+    repository: gcr.io/boutique/frontend
+    tag: v0.4.1
+  service:
+    port: 8080

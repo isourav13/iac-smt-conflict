@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: unitsvc
+spec:
+  replicas: "2"
+  template:
+    spec:
+      containers:
+        - name: main
+          resources:
+            requests:
+              cpu: 2
+              memory: 128974848m
+            limits:
+              cpu: 500m
+              memory: 1Gi

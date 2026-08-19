@@ -1,0 +1,11 @@
+apiVersion: v2
+name: boutique-dev
+description: Online Boutique style umbrella chart used as a Helm extractor fixture
+version: 0.1.0
+dependencies:
+  - name: cartservice
+    version: 0.1.0
+  - name: redis-cart
+    version: 0.1.0
+  - name: frontend
+    version: 0.1.0

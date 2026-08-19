@@ -1,0 +1,9 @@
+# Production overlay. Anything restated here is developer intent, so FIXED.
+cartservice:
+  replicaCount: 4
+  resources:
+    limits:
+      cpu: 1500m
+
+redis-cart:
+  maxClients: 4000

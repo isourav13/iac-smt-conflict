@@ -1,0 +1,4 @@
+apiVersion: v2
+name: malformed
+description: Partial and hostile values that must warn rather than raise
+version: 0.1.0

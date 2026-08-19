@@ -1,0 +1,7 @@
+apiVersion: v2
+name: anchored
+description: Values built from a YAML anchor and a merge key
+version: 0.1.0
+dependencies:
+  - name: cartservice
+    version: 0.1.0

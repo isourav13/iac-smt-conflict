@@ -17,7 +17,7 @@ from itertools import product as cartprod
 from dataclasses import dataclass, field
 from collections import defaultdict
 
-from smt_conflict_detector import (
+from merlin.smt_conflict_detector import (
     ConfigVar, Conditional, SafetyProperty, SMTConflictDetector,
     Adjustability, VarRole
 )

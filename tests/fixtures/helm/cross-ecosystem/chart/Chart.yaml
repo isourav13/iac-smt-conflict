@@ -1,0 +1,9 @@
+apiVersion: v2
+name: boutique
+description: Same two services as the manifests next door
+version: 0.1.0
+dependencies:
+  - name: cartservice
+    version: 0.1.0
+  - name: redis-cart
+    version: 0.1.0

@@ -1,0 +1,41 @@
+{
+  "steps": [
+    {
+      "op": "update",
+      "urn": "urn:pulumi:devE::shop::kubernetes:apps/v1:Deployment::cart",
+      "newState": {
+        "urn": "urn:pulumi:devE::shop::kubernetes:apps/v1:Deployment::cart",
+        "type": "kubernetes:apps/v1:Deployment",
+        "inputs": {
+          "metadata": {"name": "cartservice"},
+          "spec": {
+            "replicas": 3,
+            "template": {
+              "metadata": {"annotations": {"merlin:adjustable": "true"}},
+              "spec": {
+                "containers": [
+                  {
+                    "name": "istio-proxy",
+                    "image": "docker.io/istio/proxyv2:1.20.0",
+                    "resources": {
+                      "requests": {"cpu": "100m", "memory": "128Mi"},
+                      "limits": {"cpu": "2000m", "memory": "1024Mi"}
+                    }
+                  },
+                  {
+                    "name": "cartservice",
+                    "image": "gcr.io/google-samples/microservices-demo/cartservice:v0.8.0",
+                    "resources": {
+                      "requests": {"cpu": "200m", "memory": "64Mi"},
+                      "limits": {"cpu": "300m", "memory": "128Mi"}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Helm reads an explicit null as "delete this key".
+checkoutservice:
+  resources:
+    limits:
+      cpu: null

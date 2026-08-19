@@ -31,6 +31,18 @@ class Adjustability(Enum):
     FIXED = "FIXED"
 
 
+def _agg_values(values: list, agg: str) -> float:
+    """Numeric counterpart of SMTConflictDetector._combine, for margins."""
+    if not values:
+        return 0.0 if agg == "sum" else 1.0
+    if agg == "sum":
+        return float(sum(values))
+    out = 1.0
+    for v in values:
+        out *= float(v)
+    return out
+
+
 class ConflictCategory(Enum):
     VALUE_DIVERGENCE = "VALUE_DIVERGENCE"
     THRESHOLD_DIVERGENCE = "THRESHOLD_DIVERGENCE"
@@ -64,13 +76,24 @@ class Conditional:
 
 @dataclass
 class SafetyProperty:
-    """A safety constraint that must hold for valid configurations."""
+    """A safety constraint that must hold for valid configurations.
+
+    `lhs_agg` / `rhs_agg` select how a side's variables are combined:
+
+      "product" (default)  v1 * v2 * ...   e.g. replicas * conn_per_pod
+      "sum"                v1 + v2 + ...   e.g. sum of per-service CPU requests
+
+    Aggregate bounds of the form `sum_s cpu_req_s <= node_cap` require "sum".
+    The default stays "product" so existing scenarios are unaffected.
+    """
     name: str
     expression: str  # Human-readable
     lhs_vars: list = field(default_factory=list)
     operator: str = ">="
     rhs_vars: list = field(default_factory=list)
     rhs_constant: float = 0
+    lhs_agg: str = "product"
+    rhs_agg: str = "product"
 
 
 @dataclass
@@ -388,6 +411,54 @@ class SMTConflictDetector:
                 if name in z3_new:
                     opt.maximize(z3_new[name])
 
+        # Perturbation penalty: among all safety-preserving merges, prefer the
+        # one that least disturbs what the developers actually wrote. Without
+        # this the solver is free to pick any in-bounds value, which yields
+        # degenerate repairs (a connection pool "fixed" by dropping it to 0).
+        # Declared after the soft clauses so Z3's lexicographic ordering keeps
+        # developer preferences at higher priority than minimal perturbation.
+        # |x - anchor| is encoded with an auxiliary variable and two linear
+        # bounds rather than an if-then-else. The ite form makes the objective
+        # non-smooth and, combined with a nonlinear safety property such as
+        # replicas * conn_per_pod <= max_clients, sends the optimizer into a
+        # search it does not return from. The epigraph form below stays linear.
+        fixed_names = {v.name for vs in branches.values() for v in vs
+                       if v.adjustable == Adjustability.FIXED}
+
+        # A product side carrying two or more non-FIXED variables makes the
+        # objective nonlinear (for example node_cap >= cpu_req * replicas with
+        # both adjustable). Z3 can still decide satisfiability there, but
+        # optimizing over it is a different problem and does not return within
+        # a CI-scale budget. Detection and the unsat core are unaffected; we
+        # simply fall back to rule-conformance only for the repair.
+        nonlinear = any(
+            side_agg == "product"
+            and sum(1 for v in side_vars if v not in fixed_names) >= 2
+            for sp in safety_properties
+            for side_vars, side_agg in ((sp.lhs_vars, sp.lhs_agg), (sp.rhs_vars, sp.rhs_agg))
+        )
+
+        deviations = []
+        for name in (() if nonlinear else all_var_names):
+            if name not in orig_values:
+                continue
+            if name in fixed_names:
+                continue  # pinned by a hard constraint, so perturbation is 0 anyway
+            anchor = min(orig_values[name]) if strategy == "min" else max(orig_values[name])
+            span = abs(max(orig_values[name])) * 3.0 or 1.0
+            x = z3_new[name]
+            d = Real(f"{name}_dev")
+            opt.add(d >= (x - anchor) / span)
+            opt.add(d >= (anchor - x) / span)
+            deviations.append(d)
+
+        if deviations:
+            total_dev = deviations[0]
+            for d in deviations[1:]:
+                total_dev = total_dev + d
+            opt.minimize(total_dev)
+
+        opt.set("timeout", 10000)  # ms; degrade to "unresolvable" rather than hang
         check = opt.check()
         if check == sat:
             model = opt.model()
@@ -413,23 +484,41 @@ class SMTConflictDetector:
                 "reason": "No assignment satisfies all hard constraints"
             }
 
+    @staticmethod
+    def _combine(var_names, z3_vars, agg):
+        """Combine a side's variables under `agg` ("product" or "sum").
+
+        Absent variables are skipped rather than defaulted, so a property
+        never silently degenerates: under "product" the identity is 1, under
+        "sum" it is 0, and a side naming only unknown variables returns None.
+        """
+        present = [z3_vars[v] for v in var_names if v in z3_vars]
+        if not present:
+            return None
+        if agg == "sum":
+            total = present[0]
+            for term in present[1:]:
+                total = total + term
+            return total
+        total = present[0]
+        for term in present[1:]:
+            total = total * term
+        return total
+
     def _encode_safety_property(self, sp: SafetyProperty, z3_vars: dict):
         """Encode a safety property as a Z3 constraint."""
-        # Build LHS: product of lhs_vars
         if not sp.lhs_vars:
             return None
-        lhs = z3_vars[sp.lhs_vars[0]] if sp.lhs_vars[0] in z3_vars else RealVal(1)
-        for v in sp.lhs_vars[1:]:
-            if v in z3_vars:
-                lhs = lhs * z3_vars[v]
+        lhs = self._combine(sp.lhs_vars, z3_vars, sp.lhs_agg)
+        if lhs is None:
+            return None
 
-        # Build RHS: product of rhs_vars * constant
+        # Build RHS: aggregate of rhs_vars, scaled by the constant
         if sp.rhs_vars:
-            rhs = z3_vars[sp.rhs_vars[0]] if sp.rhs_vars[0] in z3_vars else RealVal(1)
-            for v in sp.rhs_vars[1:]:
-                if v in z3_vars:
-                    rhs = rhs * z3_vars[v]
-            if sp.rhs_constant:
+            rhs = self._combine(sp.rhs_vars, z3_vars, sp.rhs_agg)
+            if rhs is None:
+                rhs = RealVal(sp.rhs_constant)
+            elif sp.rhs_constant:
                 rhs = rhs * sp.rhs_constant
         else:
             rhs = RealVal(sp.rhs_constant)
@@ -447,17 +536,15 @@ class SMTConflictDetector:
         """Encode margin = (actual - threshold) / threshold for a safety property."""
         if not sp.lhs_vars:
             return None
-        lhs = z3_vars[sp.lhs_vars[0]]
-        for v in sp.lhs_vars[1:]:
-            if v in z3_vars:
-                lhs = lhs * z3_vars[v]
+        lhs = self._combine(sp.lhs_vars, z3_vars, sp.lhs_agg)
+        if lhs is None:
+            return None
 
         if sp.rhs_vars:
-            rhs = z3_vars[sp.rhs_vars[0]]
-            for v in sp.rhs_vars[1:]:
-                if v in z3_vars:
-                    rhs = rhs * z3_vars[v]
-            if sp.rhs_constant:
+            rhs = self._combine(sp.rhs_vars, z3_vars, sp.rhs_agg)
+            if rhs is None:
+                rhs = RealVal(sp.rhs_constant)
+            elif sp.rhs_constant:
                 rhs = rhs * sp.rhs_constant
         else:
             rhs = RealVal(sp.rhs_constant)
@@ -473,15 +560,14 @@ class SMTConflictDetector:
         margins = {}
         for sp in safety_properties:
             try:
-                lhs_val = 1.0
-                for v in sp.lhs_vars:
+                def val_of(v):
                     val = model.eval(z3_vars[v], model_completion=True)
-                    lhs_val *= float(val.as_decimal(6).rstrip('?'))
+                    return float(val.as_decimal(6).rstrip('?'))
 
-                rhs_val = sp.rhs_constant
-                for v in sp.rhs_vars:
-                    val = model.eval(z3_vars[v], model_completion=True)
-                    rhs_val *= float(val.as_decimal(6).rstrip('?'))
+                lhs_val = _agg_values([val_of(v) for v in sp.lhs_vars], sp.lhs_agg)
+                rhs_val = _agg_values([val_of(v) for v in sp.rhs_vars], sp.rhs_agg)
+                rhs_val = (rhs_val * sp.rhs_constant) if (sp.rhs_vars and sp.rhs_constant) \
+                    else (rhs_val if sp.rhs_vars else sp.rhs_constant)
 
                 if rhs_val != 0:
                     if sp.operator in ('>=', '>'):
@@ -497,13 +583,12 @@ class SMTConflictDetector:
         margins = {}
         for sp in safety_properties:
             try:
-                lhs_val = 1.0
-                for v in sp.lhs_vars:
-                    lhs_val *= float(resolved.get(v, 1))
-
-                rhs_val = sp.rhs_constant
-                for v in sp.rhs_vars:
-                    rhs_val *= float(resolved.get(v, 1))
+                lhs_val = _agg_values([float(resolved.get(v, 1)) for v in sp.lhs_vars],
+                                      sp.lhs_agg)
+                rhs_val = _agg_values([float(resolved.get(v, 1)) for v in sp.rhs_vars],
+                                      sp.rhs_agg)
+                rhs_val = (rhs_val * sp.rhs_constant) if (sp.rhs_vars and sp.rhs_constant) \
+                    else (rhs_val if sp.rhs_vars else sp.rhs_constant)
 
                 if rhs_val != 0:
                     if sp.operator in ('>=', '>'):

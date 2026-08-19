@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: goodfirst
+spec:
+  replicas: 2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brokenmiddle
+spec:
+   replicas: [1, 2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: goodlast
+spec:
+  replicas: 6

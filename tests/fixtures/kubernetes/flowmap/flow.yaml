@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flowsvc
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: server
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}  # merlin:adjustable
+            limits:
+              cpu: 400m  # merlin:adjustable
